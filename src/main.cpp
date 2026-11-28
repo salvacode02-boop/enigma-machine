@@ -1,7 +1,21 @@
 #include <iostream>
+using namespace std;
+#include "Rotor.hpp"
+
 
 
 int main(){
-    std::cout<<"Proyecto enigma inicializado"<<std::endl;
+    
+    
+
+
+
+
+
+
+
+
+
+
     return 0;
 }
