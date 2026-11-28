@@ -1,3 +1,0 @@
-/home/salvador/enigma/build/CMakeFiles/enigma.dir
-/home/salvador/enigma/build/CMakeFiles/edit_cache.dir
-/home/salvador/enigma/build/CMakeFiles/rebuild_cache.dir
