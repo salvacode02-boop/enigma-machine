@@ -4,7 +4,7 @@
 #include "Rotor.hpp"
 
 int main(){
-    Rotor r("EKMFLGDQVZNTOWYHXUSPAIBRCJ");
+    Rotor r("EKMFLGDQVZNTOWYHXUSPAIBRCJ", 'Q');
 
     int value = r.forward(0);
     std::cout << "Forward: " << value << std::endl;

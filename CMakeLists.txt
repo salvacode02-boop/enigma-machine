@@ -6,21 +6,24 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_compile_options(-Wall -Wextra)
 
-add_executable(enigma
-	src/main.cpp
+# Biblioteca con las clases de la máquina: se compila una sola vez
+# y la usan tanto el programa como las pruebas.
+add_library(enigma_core STATIC
 	src/Rotor.cpp
+	src/Reflector.cpp
+	src/Plugboard.cpp
+	src/Machine.cpp
 )
-add_executable(test_single_rotor
-	tests/test_rotor_single.cpp
-	src/Rotor.cpp
-)
-add_executable(test_wiring_rotor
-	tests/test_rotor_wiring.cpp
-	src/Rotor.cpp
-)
+target_include_directories(enigma_core PUBLIC include)
 
+add_executable(enigma src/main.cpp)
+target_link_libraries(enigma PRIVATE enigma_core)
 
+# Pruebas: cada una es un programa con su propio main.
+enable_testing()
 
-target_include_directories(enigma PRIVATE include)
-target_include_directories(test_single_rotor PRIVATE include)
-target_include_directories(test_wiring_rotor PRIVATE include)
+foreach(test_name test_rotor_single test_rotor_wiring test_rotor_position test_machine)
+	add_executable(${test_name} tests/${test_name}.cpp)
+	target_link_libraries(${test_name} PRIVATE enigma_core)
+	add_test(NAME ${test_name} COMMAND ${test_name})
+endforeach()

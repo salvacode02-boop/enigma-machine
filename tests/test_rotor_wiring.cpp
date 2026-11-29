@@ -4,7 +4,7 @@
 #include "Rotor.hpp"
 
 int main(){
-    Rotor r("EKMFLGDQVZNTOWYHXUSPAIBRCJ");
+    Rotor r("EKMFLGDQVZNTOWYHXUSPAIBRCJ", 'Q');
     int failures = 0;
 
     for(int i = 0; i < 26; i++){
