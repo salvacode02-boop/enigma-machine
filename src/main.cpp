@@ -1,18 +1,42 @@
 #include <iostream>
 #include <string>
+#include <limits>
+#include <stdexcept>
 #include "Machine.hpp"
 
-// Demo: rotores I-II-III, reflector B, anillos AAA, posiciones AAA,
-// tablero con dos pares. Cifra un mensaje y luego lo descifra.
 int main() {
+    char a, b;
     Plugboard plugboard;
-    plugboard.addPair('A', 'Q');
-    plugboard.addPair('E', 'P');
+    while(plugboard.getPairCount() < Plugboard::MAX_PAIRS){
+        std::cout << "Ingrese el par de letras: ";
+        std::cin >> a >> b;
+        if(!std::cin){
+            std::cout << "\nEntrada terminada" << std::endl;
+            return 1;
+        }
+        if(a == '0' || b == '0') break;
+        try{
+            plugboard.addPair(a, b);
+        } catch(const std::invalid_argument& e){
+            std::cout << "Error: " << e.what() << std::endl;
+        }
+        
+
+    }
+    std::cout << "Plugboard map: " << plugboard.getMap() << std::endl;
 
     Machine machine(Rotor::fromName("I"), Rotor::fromName("II"), Rotor::fromName("III"),
                     Reflector::fromName("B"), plugboard);
 
-    std::string message = "ATAQUE AL AMANECER";
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::string message = "";
+    std::cout <<"Ingrese el mensaje a cifrar: ";
+    std::getline(std::cin, message);
+    if(!std::cin){
+        std::cout << "\nEntrada terminada" << std::endl;
+        return 1;
+    }
+    
 
     machine.setPositions("AAA");
     std::string cipher = machine.encrypt(message);

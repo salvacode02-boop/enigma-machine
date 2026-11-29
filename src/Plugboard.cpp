@@ -1,5 +1,6 @@
 #include "Plugboard.hpp"
 #include <stdexcept>
+#include <cctype>
 
 Plugboard::Plugboard() {
     clear();
@@ -13,6 +14,8 @@ void Plugboard::clear() {
 }
 
 void Plugboard::addPair(char a, char b) {
+    a = static_cast<char>(std::toupper(static_cast<unsigned char>(a)));
+    b = static_cast<char>(std::toupper(static_cast<unsigned char>(b)));
     int x = a - 'A';
     int y = b - 'A';
     if (x < 0 || x >= 26 || y < 0 || y >= 26) {
@@ -35,7 +38,13 @@ void Plugboard::addPair(char a, char b) {
 int Plugboard::getPairCount() const {
     return pairCount;
 }
-
+std::string Plugboard::getMap() const {
+    std::string result;
+    for(auto i : map){
+        result += char('A' + i);
+    }
+    return result;
+}
 int Plugboard::forward(int c) const {
     return map[c];
 }
