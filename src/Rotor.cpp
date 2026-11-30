@@ -50,8 +50,9 @@ int Rotor::backward(int c) const {
     return wrap(backwardMap[wrap(c + shift)] - shift);
 }
 
-void Rotor::step() {
+Rotor& Rotor::operator++(){
     position = (position + 1) % 26;
+    return *this;
 }
 
 bool Rotor::atNotch() const {
