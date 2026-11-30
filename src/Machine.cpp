@@ -1,6 +1,6 @@
 #include "Machine.hpp"
 #include <cctype>
-#include <stdexcept>
+#include "errors.hpp"
 
 Machine::Machine(const Rotor& left, const Rotor& middle, const Rotor& right,
                  const Reflector& reflector, const Plugboard& plugboard)
@@ -24,7 +24,7 @@ void Machine::stepRotors() {
 
 char Machine::encrypt(char letter) {
     if (!std::isalpha(static_cast<unsigned char>(letter))) {
-        throw std::invalid_argument("Machine can only encrypt letters A-Z");
+        throw InvalidConfigError("Machine can only encrypt letters A-Z");
     }
     int c = std::toupper(static_cast<unsigned char>(letter)) - 'A';
 
@@ -55,11 +55,11 @@ std::string Machine::encrypt(const std::string& text) {
 
 void Machine::setPositions(const std::string& positions) {
     if (positions.size() != 3) {
-        throw std::invalid_argument("Positions must have 3 letters");
+        throw InvalidConfigError("Positions must have 3 letters");
     }
     for (char ch : positions) {
         if (!std::isalpha(static_cast<unsigned char>(ch))) {
-            throw std::invalid_argument("Positions must be letters A-Z");
+            throw InvalidConfigError("Positions must be letters A-Z");
         }
     }
     left.setPosition(std::toupper(static_cast<unsigned char>(positions[0])) - 'A');

@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include "Machine.hpp"
+#include "errors.hpp"
 
 int failures = 0;
 
@@ -59,12 +60,24 @@ int main() {
 
     // Entradas inválidas lanzan excepción en lugar de tronar.
     bool threw = false;
-    try { pb.addPair('A', 'B'); } catch (const std::invalid_argument&) { threw = true; }
+    try { pb.addPair('A', 'B'); } catch (const InvalidConfigError&) { threw = true; }
     check(threw, "plugboard rejects a letter already in use");
 
     threw = false;
-    try { Rotor::fromName("VI"); } catch (const std::invalid_argument&) { threw = true; }
+    try { Rotor::fromName("VI"); } catch (const InvalidConfigError&) { threw = true; }
     check(threw, "unknown rotor is rejected");
+
+    // Polimorfismo: un catch de la clase base atrapa a la hija.
+    threw = false;
+    std::string message;
+    try { m.setPositions("AB"); } catch (const EnigmaError& e) { threw = true; message = e.what(); }
+    check(threw, "EnigmaError catches InvalidConfigError");
+    check(message.find("Invalid configuration") == 0, "message has the error-type prefix");
+
+    // Y la jerarquía sigue colgando de std::exception.
+    threw = false;
+    try { Reflector::fromName("Z"); } catch (const std::exception&) { threw = true; }
+    check(threw, "std::exception catches EnigmaError");
 
     std::cout << (failures == 0 ? "PASSED" : "FAILED") << std::endl;
     return failures == 0 ? 0 : 1;

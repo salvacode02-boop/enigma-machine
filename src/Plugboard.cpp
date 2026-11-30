@@ -1,5 +1,5 @@
 #include "Plugboard.hpp"
-#include <stdexcept>
+#include "errors.hpp"
 #include <cctype>
 
 Plugboard::Plugboard() {
@@ -19,16 +19,16 @@ void Plugboard::addPair(char a, char b) {
     int x = a - 'A';
     int y = b - 'A';
     if (x < 0 || x >= 26 || y < 0 || y >= 26) {
-        throw std::invalid_argument("Plugboard pairs must be letters A-Z");
+        throw InvalidConfigError("Plugboard pairs must be letters A-Z");
     }
     if (x == y) {
-        throw std::invalid_argument("Plugboard cannot connect a letter to itself");
+        throw InvalidConfigError("Plugboard cannot connect a letter to itself");
     }
     if (map[x] != x || map[y] != y) {
-        throw std::invalid_argument("Plugboard letter already in use");
+        throw InvalidConfigError("Plugboard letter already in use");
     }
     if (pairCount >= MAX_PAIRS) {
-        throw std::invalid_argument("Plugboard allows at most 10 pairs");
+        throw InvalidConfigError("Plugboard allows at most 10 pairs");
     }
     map[x] = y;
     map[y] = x;
