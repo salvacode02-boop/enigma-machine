@@ -1,10 +1,10 @@
 #include <iostream>
 #include <string>
 #include <limits>
-#include <stdexcept>
 #include "Machine.hpp"
+#include "errors.hpp"
 
-int main() {
+static int run() {
     char a, b;
     Plugboard plugboard;
     while(plugboard.getPairCount() < Plugboard::MAX_PAIRS){
@@ -17,7 +17,7 @@ int main() {
         if(a == '0' || b == '0') break;
         try{
             plugboard.addPair(a, b);
-        } catch(const std::invalid_argument& e){
+        } catch(const InvalidConfigError& e){
             std::cout << "Error: " << e.what() << std::endl;
         }
         
@@ -48,4 +48,18 @@ int main() {
     std::cout << "Cifrado:    " << cipher << std::endl;
     std::cout << "Descifrado: " << plain << std::endl;
     return 0;
+}
+
+
+// Red de seguridad: ningún error sale de main sin un mensaje claro.
+int main() {
+    try {
+        return run();
+    } catch (const EnigmaError& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return 1;
+    } catch (const std::exception& e) {
+        std::cerr << "Unexpected error: " << e.what() << std::endl;
+        return 2;
+    }
 }
