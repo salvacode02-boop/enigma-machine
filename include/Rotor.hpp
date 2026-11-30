@@ -18,10 +18,11 @@ public:
     // Rotores históricos I..V (Enigma I / M3).
     static Rotor fromName(const std::string& name, int ring = 0, int position = 0);
 
+    Rotor& operator++();
+
     int forward(int c) const override;
     int backward(int c) const override;
 
-    void step();
     bool atNotch() const;
 
     int getPosition() const;

@@ -14,12 +14,12 @@ Machine::Machine(const Rotor& left, const Rotor& middle, const Rotor& right,
 // - el rápido siempre avanza.
 void Machine::stepRotors() {
     if (middle.atNotch()) {
-        middle.step();
-        left.step();
+        ++middle;
+        ++left;
     } else if (right.atNotch()) {
-        middle.step();
+        ++middle;
     }
-    right.step();
+    ++right;
 }
 
 char Machine::encrypt(char letter) {
