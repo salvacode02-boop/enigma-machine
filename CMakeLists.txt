@@ -22,7 +22,7 @@ target_link_libraries(enigma PRIVATE enigma_core)
 # Pruebas: cada una es un programa con su propio main.
 enable_testing()
 
-foreach(test_name test_rotor_single test_rotor_wiring test_rotor_position test_machine)
+foreach(test_name test_rotor_single test_rotor_wiring test_rotor_position test_machine test_frequency_table)
 	add_executable(${test_name} tests/${test_name}.cpp)
 	target_link_libraries(${test_name} PRIVATE enigma_core)
 	add_test(NAME ${test_name} COMMAND ${test_name})
