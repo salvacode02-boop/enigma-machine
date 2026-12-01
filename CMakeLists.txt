@@ -27,3 +27,7 @@ foreach(test_name test_rotor_single test_rotor_wiring test_rotor_position test_m
 	target_link_libraries(${test_name} PRIVATE enigma_core)
 	add_test(NAME ${test_name} COMMAND ${test_name})
 endforeach()
+
+target_compile_definitions(test_frequency_table PRIVATE
+    ENIGMA_DATA_DIR="${CMAKE_SOURCE_DIR}/data")
+
