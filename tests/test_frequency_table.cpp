@@ -76,6 +76,37 @@ int main(){
     first = second = table;
     check(first.getTotal() == 3 && second.getTotal() == 3, "Chained assignment works");
 
+    // --- normalize: dejar el texto como lo escribiría un operador (solo A-Z) ---
+    check(FrequencyTable<3>::normalize("hola mundo") == "HOLAMUNDO", "normalize: lowercase and spaces");
+    check(FrequencyTable<3>::normalize("1, 2... 3!") == "", "normalize: digits and punctuation removed");
+    check(FrequencyTable<3>::normalize("¿Qué tal, 2 días?") == "QUETALDIAS", "normalize: accents and inverted marks");
+    check(FrequencyTable<3>::normalize("año") == "ANO", "normalize: ñ -> N");
+    check(FrequencyTable<3>::normalize("pingüino") == "PINGUINO", "normalize: ü -> U");
+    check(FrequencyTable<3>::normalize("ÁÉÍÓÚ Ñ") == "AEIOUN", "normalize: uppercase accents");
+    check(FrequencyTable<3>::normalize("¡Hola!") == "HOLA", "normalize: ¡ removed");
+    check(FrequencyTable<3>::normalize("Qué día") == "QUEDIA", "normalize: space does not eat the next letter");
+    std::string cut = "ab";
+    cut += static_cast<char>(0xC3);   // archivo cortado: primer byte de un acento sin el segundo
+    check(FrequencyTable<3>::normalize(cut) == "AB", "normalize: lone 0xC3 at the end is ignored");
+
+    // --- train: normaliza y cuenta con ventana deslizante ---
+    FrequencyTable<3> trained;
+    trained.train("ATAQUE");
+    check(trained.getTotal() == 4, "train ATAQUE: 6 - 3 + 1 = 4 trigrams");
+    check(trained.count("TAQ") == 1, "train ATAQUE: TAQ counted");
+
+    FrequencyTable<3> tooShort;
+    tooShort.train("AB");
+    check(tooShort.getTotal() == 0, "train: text shorter than N adds nothing");
+
+    FrequencyTable<3> dirty;
+    dirty.train("ata que");
+    check(dirty.getTotal() == 4, "train normalizes before counting");
+
+    FrequencyTable<3> accented;
+    accented.train("día");
+    check(accented.count("DIA") == 1, "train handles accents");
+
 
     std::cout << (failures == 0 ? "PASSED" : "FAILED") << std::endl;
     return failures == 0 ? 0 : 1;

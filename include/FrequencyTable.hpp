@@ -2,6 +2,7 @@
 #define FREQUENCYTABLE_HPP
 
 #include <string>
+#include <cctype>
 #include "errors.hpp"
 
 constexpr long long power26(int n) {
@@ -65,6 +66,52 @@ public:
     }
     long long getTotal() const{
         return total;
+    }
+    void train(const std::string& text){
+        std::string clean = normalize(text);
+        for(size_t i = 0;i + N <= clean.size();i++){
+            add(clean.substr(i, N));
+        }
+    }
+    static std::string normalize(const std::string& text){
+        std::string result = "";
+        unsigned char letter, second;
+        for(size_t   ch = 0; ch < text.size(); ch++){
+            letter = text[ch];
+            if(std::isalpha(letter)){
+               result += static_cast<char>(std::toupper(letter));
+            }else if(letter == 0xC3 && ch + 1 < text.size()){
+                second = text[ch + 1] & ~0x20;
+                letter = accentToLetter(second);
+                if(letter != 0){
+                    result += letter;
+                }
+                ch++;
+                
+            }
+        }
+        return result;
+    }
+    static unsigned char accentToLetter(unsigned char c){
+        switch (c)
+        {
+        case 0x81:
+            return 'A';
+        case 0x89:
+            return 'E';
+        case 0x8D:
+            return 'I';
+        case 0x93:
+            return 'O';
+        case 0x9C:
+        case 0x9A:
+            return 'U';
+        case 0x91:
+            return 'N';
+        default:
+            break;
+        }
+        return 0;
     }
     ~FrequencyTable(){
         delete[] counts;
