@@ -24,6 +24,22 @@ public:
             counts[i] = 0;
         }
     }
+    FrequencyTable(const FrequencyTable& other) : total(other.total){
+        counts = new long long[SIZE];
+        for(int i = 0; i< SIZE; i++){
+            counts[i] = other.counts[i];
+        }
+    }
+    FrequencyTable& operator=(const FrequencyTable& other){
+        if(this == &other){
+            return *this;
+        }
+        for(int i = 0; i< SIZE; i++){
+            counts[i] = other.counts[i];
+        }
+        total = other.total;
+        return *this;
+    }
     static constexpr long long SIZE = power26(N);
     
     static long long index(const std::string& ngram){
