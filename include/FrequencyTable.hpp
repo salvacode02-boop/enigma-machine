@@ -3,6 +3,8 @@
 
 #include <string>
 #include <cctype>
+#include <fstream>
+#include <sstream>
 #include "errors.hpp"
 
 constexpr long long power26(int n) {
@@ -71,6 +73,21 @@ public:
         std::string clean = normalize(text);
         for(size_t i = 0;i + N <= clean.size();i++){
             add(clean.substr(i, N));
+        }
+    }
+    void trainFromFile(const std::string& path){
+        std::string text;
+        long long before = total;
+        std::ifstream file(path);
+        if(!file){
+            throw CorruptCorpusError("Cannot open file " + path);
+        }
+        std::ostringstream buffer;
+        buffer << file.rdbuf();
+        text = buffer.str();
+        train(text);
+        if(before == total){
+            throw CorruptCorpusError("Not usable text in " + path);
         }
     }
     static std::string normalize(const std::string& text){

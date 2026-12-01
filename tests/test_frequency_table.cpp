@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <fstream>
 #include "FrequencyTable.hpp"
 
 static_assert(FrequencyTable<3>::SIZE == 17576, "26^3 must be 17576");
@@ -106,6 +107,37 @@ int main(){
     FrequencyTable<3> accented;
     accented.train("día");
     check(accented.count("DIA") == 1, "train handles accents");
+
+    // --- trainFromFile: leer el corpus desde un archivo ---
+    // ENIGMA_DATA_DIR lo define CMake con la ruta absoluta de data/,
+    // porque ctest corre las pruebas desde build/.
+    std::string corpusPath = std::string(ENIGMA_DATA_DIR) + "/corpus_es.txt";
+    FrequencyTable<3> spanish;
+    spanish.trainFromFile(corpusPath);
+    check(spanish.getTotal() > 0, "trainFromFile: corpus has trigrams");
+    check(spanish.count("QUE") > spanish.count("XYZ"), "trainFromFile: QUE is more common than XYZ");
+
+    // Archivo que no existe.
+    threw = false;
+    try {
+        FrequencyTable<3> missing;
+        missing.trainFromFile("no_existe.txt");
+    } catch (const CorruptCorpusError&) {
+        threw = true;
+    }
+    check(threw, "trainFromFile: missing file throws CorruptCorpusError");
+
+    // Archivo que abre bien pero no tiene letras.
+    // Se crea dentro de build/ (donde corre ctest) y se cierra al terminar la línea (RAII).
+    std::ofstream("empty_corpus.txt") << "123 !!!";
+    threw = false;
+    try {
+        FrequencyTable<3> empty;
+        empty.trainFromFile("empty_corpus.txt");
+    } catch (const CorruptCorpusError&) {
+        threw = true;
+    }
+    check(threw, "trainFromFile: file without letters throws CorruptCorpusError");
 
 
     std::cout << (failures == 0 ? "PASSED" : "FAILED") << std::endl;
