@@ -87,8 +87,72 @@ public:
         text = buffer.str();
         train(text);
         if(before == total){
-            throw CorruptCorpusError("Not usable text in " + path);
+            throw CorruptCorpusError("Not usable text in " + path); 
         }
+    }
+    void save(const std::string& path) const{
+        char magic[4] = {'E','N','G','M'};
+        int n = N;
+        std::ofstream file(path, std::ios::binary);
+        if(!file){
+            throw CorruptModelError("error writing " + path);
+        }
+        file.write(magic, 4);
+        file.write(reinterpret_cast<const char*>(&n), sizeof(n));
+        file.write(reinterpret_cast<const char*>(&total), sizeof(total));
+        file.write(reinterpret_cast<const char*>(counts), SIZE * sizeof(long long));
+        if(!file){
+            throw CorruptModelError("error writing in " + path);
+        }
+    }
+    void load(const std::string& path){
+        char aux[4] = {'E','N','G','M'};
+        char magic[4] = {};
+        int n;
+        long long fileTotal =  total, sum = 0;
+        FrequencyTable temp;
+        std::ifstream file(path, std::ios::binary);
+        if(!file){
+            throw CorruptModelError("error loading " + path);
+        }
+        file.read(magic, 4);
+        if(!file){
+            throw CorruptModelError("not a model file " + path);
+        }
+        for(int i = 0; i < 4;i++){
+            if(magic[i] !=   aux[i]){
+                throw CorruptModelError("not a model file " + path);
+            }
+        }
+        file.read(reinterpret_cast<char*>(&n), sizeof(n));
+        if(!file || n != N){
+            throw CorruptModelError("model has N= " + std::to_string(n)  + " expected " + std::to_string(N));
+        }
+        file.read(reinterpret_cast<char*>(&fileTotal), sizeof(fileTotal));
+        if(!file || fileTotal < 0){
+            throw CorruptModelError("model has total= " + std::to_string(fileTotal));
+        }
+        file.read(reinterpret_cast<char*>(temp.counts), temp.SIZE * sizeof(long long));
+        if(!file){
+            throw CorruptModelError("truncated model: " + path);
+        }
+        if(file.peek() != EOF){
+            throw CorruptModelError("extra data in: " + path);
+        }
+        for(int j = 0; j < SIZE; j++){
+            if(temp.counts[j] >= 0){
+                sum += temp.counts[j];
+            }else{
+                throw CorruptModelError("count can't be negative");
+            }
+        }
+        if(sum != fileTotal){
+            throw CorruptModelError("checksum mismatch in " + path);
+        }
+        temp.total = fileTotal;
+        *this = temp;
+
+
     }
     static std::string normalize(const std::string& text){
         std::string result = "";

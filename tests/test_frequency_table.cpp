@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <sstream>
+#include <filesystem>
 #include "FrequencyTable.hpp"
 
 static_assert(FrequencyTable<3>::SIZE == 17576, "26^3 must be 17576");
@@ -138,6 +140,72 @@ int main(){
         threw = true;
     }
     check(threw, "trainFromFile: file without letters throws CorruptCorpusError");
+
+    // --- save / load: persistencia binaria ---
+    // Formato: "ENGM" (4 B) | N (4 B) | total (8 B) | SIZE casillas × 8 B
+    spanish.save("model3.bin");
+    check(std::filesystem::file_size("model3.bin") == 16 + FrequencyTable<3>::SIZE * 8,
+          "save: file size is 16 + 17576 * 8 bytes");
+
+    // Guardar -> cargar debe dar la misma tabla.
+    FrequencyTable<3> loaded;
+    loaded.load("model3.bin");
+    check(loaded.getTotal() == spanish.getTotal(), "load: same total");
+    check(loaded.count("QUE") == spanish.count("QUE"), "load: same count for QUE");
+
+    // Leemos los bytes del modelo bueno para fabricar archivos dañados.
+    std::ostringstream bytes;
+    bytes << std::ifstream("model3.bin", std::ios::binary).rdbuf();
+    const std::string good = bytes.str();
+
+    // Cada caso: una tabla con datos previos (QUE = 2, total = 2) intenta cargar
+    // un archivo dañado. Debe lanzar CorruptModelError y quedar intacta (garantía fuerte).
+    struct BadFile { const char* name; std::string content; };
+    BadFile badFiles[] = {
+        {"bad_magic.bin", "XXXX" + good.substr(4)},          // firma incorrecta
+        {"truncated.bin", good.substr(0, good.size() / 2)},  // archivo cortado
+        {"extra.bin",     good + "X"},                       // un byte de más
+        {"not_model.bin", "hola mundo, no soy un modelo"},   // cualquier otro archivo
+    };
+    for (const BadFile& bad : badFiles) {
+        std::ofstream(bad.name, std::ios::binary) << bad.content;
+
+        FrequencyTable<3> victim;
+        victim.add("QUE");
+        victim.add("QUE");
+
+        threw = false;
+        try {
+            victim.load(bad.name);
+        } catch (const CorruptModelError&) {
+            threw = true;
+        }
+        check(threw, std::string("load rejects ") + bad.name);
+        check(victim.getTotal() == 2 && victim.count("QUE") == 2,
+              std::string("table unchanged after ") + bad.name);
+    }
+
+    // Archivo que no existe.
+    threw = false;
+    try {
+        FrequencyTable<3> missing;
+        missing.load("no_existe.bin");
+    } catch (const CorruptModelError&) {
+        threw = true;
+    }
+    check(threw, "load: missing file throws CorruptModelError");
+
+    // Un modelo de trigramas no se puede cargar en una tabla de cuadrigramas.
+    threw = false;
+    FrequencyTable<4> four;
+    four.add("ABCD");
+    try {
+        four.load("model3.bin");
+    } catch (const CorruptModelError&) {
+        threw = true;
+    }
+    check(threw, "load: N mismatch throws CorruptModelError");
+    check(four.getTotal() == 1, "table unchanged after N mismatch");
 
 
     std::cout << (failures == 0 ? "PASSED" : "FAILED") << std::endl;
