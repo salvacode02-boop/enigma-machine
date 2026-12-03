@@ -2,7 +2,6 @@
 #include "errors.hpp"
 
 namespace {
-// Convierte cualquier entero (incluso negativo) a 0..25.
 int wrap(int n) {
     return ((n % 26) + 26) % 26;
 }
@@ -37,9 +36,6 @@ Rotor Rotor::fromName(const std::string& name, int ring, int position) {
     throw InvalidConfigError("Unknown rotor: " + name);
 }
 
-// 1) entrar: contacto fijo c -> contacto del rotor (c + position - ring)
-// 2) cruzar el cable
-// 3) salir: contacto del rotor -> contacto fijo (restar el mismo corrimiento)
 int Rotor::forward(int c) const {
     int shift = position - ring;
     return wrap(forwardMap[wrap(c + shift)] - shift);

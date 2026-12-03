@@ -1,5 +1,3 @@
-// Prueba 1 del Rotor: un solo cable (A -> E y de regreso).
-// Rotor I: forward(0) debe dar 4, y backward(4) debe dar 0.
 #include <iostream>
 #include "Rotor.hpp"
 
