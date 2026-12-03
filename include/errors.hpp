@@ -4,17 +4,6 @@
 #include <stdexcept>
 #include <string>
 
-// Jerarquía de excepciones del proyecto.
-//
-//   std::exception
-//     └── std::runtime_error
-//           └── EnigmaError              (base de todos los errores de Enigma)
-//                 ├── InvalidConfigError  (rotores, reflector, tablero, posiciones, letras)
-//                 ├── CorruptCorpusError  (texto de entrenamiento ilegible o vacío)
-//                 └── CorruptModelError   (archivo binario de n-gramas dañado)
-//
-// Atrapar `const EnigmaError&` atrapa cualquiera de las hijas (polimorfismo).
-
 class EnigmaError : public std::runtime_error {
 public:
     explicit EnigmaError(const std::string& message)
@@ -37,6 +26,12 @@ class CorruptModelError : public EnigmaError {
 public:
     explicit CorruptModelError(const std::string& message)
         : EnigmaError("Corrupt model: " + message) {}
+};
+
+class CorruptFileError : public EnigmaError {
+public:
+    explicit CorruptFileError(const std::string& message)
+        : EnigmaError("Corrupt file: " + message) {}
 };
 
 #endif
