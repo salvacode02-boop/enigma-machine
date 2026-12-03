@@ -26,7 +26,7 @@ int main() {
     check(roundTrip, "backward(forward(i)) == i for every position");
 
     r.setPosition(25);
-    r.step();
+    ++r;
     check(r.getPosition() == 0, "step from Z wraps to A");
 
     r.setPosition(16);  // Q es la muesca del rotor I

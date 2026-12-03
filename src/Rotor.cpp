@@ -1,5 +1,5 @@
 #include "Rotor.hpp"
-#include <stdexcept>
+#include "errors.hpp"
 
 namespace {
 // Convierte cualquier entero (incluso negativo) a 0..25.
@@ -11,20 +11,20 @@ int wrap(int n) {
 Rotor::Rotor(const std::string& wiring, char notch, int ring, int position)
     : notch(notch - 'A'), ring(wrap(ring)), position(wrap(position)) {
     if (wiring.size() != 26) {
-        throw std::invalid_argument("Rotor wiring must have 26 letters");
+        throw InvalidConfigError("Rotor wiring must have 26 letters");
     }
     bool used[26] = {};
     for (int i = 0; i < 26; i++) {
         int out = wiring[i] - 'A';
         if (out < 0 || out >= 26 || used[out]) {
-            throw std::invalid_argument("Rotor wiring must be a permutation of A-Z");
+            throw InvalidConfigError("Rotor wiring must be a permutation of A-Z");
         }
         used[out] = true;
         forwardMap[i] = out;
         backwardMap[out] = i;
     }
     if (this->notch < 0 || this->notch >= 26) {
-        throw std::invalid_argument("Rotor notch must be a letter A-Z");
+        throw InvalidConfigError("Rotor notch must be a letter A-Z");
     }
 }
 
@@ -34,7 +34,7 @@ Rotor Rotor::fromName(const std::string& name, int ring, int position) {
     if (name == "III") return Rotor("BDFHJLCPRTXVZNYEIWGAKMUSQO", 'V', ring, position);
     if (name == "IV")  return Rotor("ESOVPZJAYQUIRHXLNFTGKDCMWB", 'J', ring, position);
     if (name == "V")   return Rotor("VZBRGITYUPSDNHLXAWMFJQOEKC", 'Z', ring, position);
-    throw std::invalid_argument("Unknown rotor: " + name);
+    throw InvalidConfigError("Unknown rotor: " + name);
 }
 
 // 1) entrar: contacto fijo c -> contacto del rotor (c + position - ring)
@@ -50,8 +50,9 @@ int Rotor::backward(int c) const {
     return wrap(backwardMap[wrap(c + shift)] - shift);
 }
 
-void Rotor::step() {
+Rotor& Rotor::operator++(){
     position = (position + 1) % 26;
+    return *this;
 }
 
 bool Rotor::atNotch() const {
