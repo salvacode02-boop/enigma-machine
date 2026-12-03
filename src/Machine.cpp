@@ -8,10 +8,6 @@ Machine::Machine(const Rotor& left, const Rotor& middle, const Rotor& right,
       reflector(reflector), plugboard(plugboard) {
 }
 
-// Regla de double-stepping:
-// - si el medio está en su muesca, avanzan medio y lento;
-// - si no, pero el rápido está en su muesca, avanza el medio;
-// - el rápido siempre avanza.
 void Machine::stepRotors() {
     if (middle.atNotch()) {
         ++middle;

@@ -1,6 +1,7 @@
 #include "Attack.hpp"
 #include "Machine.hpp"
 #include "errors.hpp"
+#include <algorithm>
 #include <cctype>
 #include <limits>
 
@@ -14,7 +15,7 @@ Attack::Attack(const std::string& text, const Scorer& scorer, const std::string&
     if (ciphertext.empty()) {
         throw InvalidConfigError("Attack needs a ciphertext with letters");
     }
-    Reflector::fromName(reflector);   // valida el nombre del reflector
+    Reflector::fromName(reflector);
 }
 
 std::vector<RotorOrder> Attack::allOrders() {
@@ -29,12 +30,10 @@ std::vector<RotorOrder> Attack::allOrders() {
             }
         }
     }
-    return orders;   // 5 · 4 · 3 = 60
+    return orders;
 }
 
 AttackResult Attack::searchOrder(const RotorOrder& order) const {
-    // La máquina se arma una vez por orden; para cada posición solo se
-    // reinician las ventanas.
     Machine machine(Rotor::fromName(order.left), Rotor::fromName(order.middle),
                     Rotor::fromName(order.right), Reflector::fromName(reflector));
 
@@ -49,7 +48,6 @@ AttackResult Attack::searchOrder(const RotorOrder& order) const {
                 positions[2] = static_cast<char>('A' + r);
                 machine.setPositions(positions);
 
-                // Cifrar == descifrar: con la configuración correcta sale el original.
                 std::string candidate = machine.encrypt(ciphertext);
                 double value = scorer.score(candidate);
                 if (value > best.score) {
@@ -61,6 +59,42 @@ AttackResult Attack::searchOrder(const RotorOrder& order) const {
         }
     }
     return best;
+}
+
+std::vector<AttackResult> Attack::searchOrderTop(const RotorOrder& order, size_t count) const {
+    if (count == 0) {
+        throw InvalidConfigError("Attack needs to keep at least one result");
+    }
+    Machine machine(Rotor::fromName(order.left), Rotor::fromName(order.middle),
+                    Rotor::fromName(order.right), Reflector::fromName(reflector));
+
+    std::vector<AttackResult> top;
+    std::string positions = "AAA";
+
+    for (int l = 0; l < 26; l++) {
+        for (int m = 0; m < 26; m++) {
+            for (int r = 0; r < 26; r++) {
+                positions[0] = static_cast<char>('A' + l);
+                positions[1] = static_cast<char>('A' + m);
+                positions[2] = static_cast<char>('A' + r);
+                machine.setPositions(positions);
+
+                std::string candidate = machine.encrypt(ciphertext);
+                double value = scorer.score(candidate);
+                if (top.size() < count || value > top.back().score) {
+                    auto place = std::find_if(top.begin(), top.end(),
+                                              [value](const AttackResult& result) {
+                                                  return result.score < value;
+                                              });
+                    top.insert(place, AttackResult{order, positions, value, candidate});
+                    if (top.size() > count) {
+                        top.pop_back();
+                    }
+                }
+            }
+        }
+    }
+    return top;
 }
 
 AttackResult Attack::run(const std::vector<RotorOrder>& orders) const {
@@ -79,4 +113,47 @@ AttackResult Attack::run(const std::vector<RotorOrder>& orders) const {
 
 AttackResult Attack::run() const {
     return run(allOrders());
+}
+
+std::vector<AttackResult> Attack::runTop(const std::vector<RotorOrder>& orders, size_t count) const {
+    if (orders.empty()) {
+        throw InvalidConfigError("Attack needs at least one rotor order");
+    }
+    if (count == 0) {
+        throw InvalidConfigError("Attack needs to keep at least one result");
+    }
+
+    std::vector<AttackResult> best;
+    for (const RotorOrder& order : orders) {
+        std::vector<AttackResult> local = searchOrderTop(order, count);
+        best.insert(best.end(), local.begin(), local.end());
+        std::stable_sort(best.begin(), best.end(),
+                         [](const AttackResult& a, const AttackResult& b) { return a.score > b.score; });
+        if (best.size() > count) {
+            best.erase(best.begin() + static_cast<std::ptrdiff_t>(count), best.end());
+        }
+    }
+    return best;
+}
+
+std::vector<AttackResult> Attack::runTwoPhase(const Scorer& finalScorer,
+                                              const std::vector<RotorOrder>& orders,
+                                              size_t candidates, size_t count) const {
+    if (count == 0 || candidates < count) {
+        throw InvalidConfigError("Two-phase attack needs at least as many candidates as results");
+    }
+    std::vector<AttackResult> results = rescore(runTop(orders, candidates), finalScorer);
+    if (results.size() > count) {
+        results.erase(results.begin() + static_cast<std::ptrdiff_t>(count), results.end());
+    }
+    return results;
+}
+
+std::vector<AttackResult> Attack::rescore(std::vector<AttackResult> results, const Scorer& scorer) {
+    for (AttackResult& result : results) {
+        result.score = scorer.score(result.plaintext);
+    }
+    std::stable_sort(results.begin(), results.end(),
+                     [](const AttackResult& a, const AttackResult& b) { return a.score > b.score; });
+    return results;
 }

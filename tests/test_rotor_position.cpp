@@ -1,4 +1,3 @@
-// Rotor con posición y anillo.
 #include <iostream>
 #include "Rotor.hpp"
 
@@ -29,10 +28,9 @@ int main() {
     ++r;
     check(r.getPosition() == 0, "step from Z wraps to A");
 
-    r.setPosition(16);  // Q es la muesca del rotor I
+    r.setPosition(16);
     check(r.atNotch(), "rotor I is at notch on Q");
 
-    // Mismo corrimiento (position - ring) => misma sustitución.
     Rotor a = Rotor::fromName("I", 1, 1);
     Rotor b = Rotor::fromName("I", 0, 0);
     bool same = true;

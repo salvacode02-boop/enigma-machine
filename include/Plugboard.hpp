@@ -4,8 +4,6 @@
 #include "Component.hpp"
 #include <string>
 
-// Tablero de clavijas (Steckerbrett): intercambia pares de letras.
-// Las letras sin cable pasan sin cambio.
 class Plugboard : public Component {
 private:
     int map[26];
@@ -21,8 +19,10 @@ public:
     int getPairCount() const;
     std::string getMap() const;
 
+    char operator[](char letter) const;
+
     int forward(int c) const override;
-    int backward(int c) const override;  // igual que forward (involución)
+    int backward(int c) const override;
 };
 
 #endif

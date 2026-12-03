@@ -45,6 +45,14 @@ std::string Plugboard::getMap() const {
     }
     return result;
 }
+char Plugboard::operator[](char letter) const {
+    int x = std::toupper(static_cast<unsigned char>(letter)) - 'A';
+    if (x < 0 || x >= 26) {
+        throw InvalidConfigError("Plugboard index must be a letter A-Z");
+    }
+    return static_cast<char>('A' + map[x]);
+}
+
 int Plugboard::forward(int c) const {
     return map[c];
 }
