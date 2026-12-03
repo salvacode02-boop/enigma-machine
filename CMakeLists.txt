@@ -37,3 +37,30 @@ foreach(test_name test_frequency_table test_attack)
 	target_compile_definitions(${test_name} PRIVATE
 		ENIGMA_DATA_DIR="${CMAKE_SOURCE_DIR}/data")
 endforeach()
+
+add_test(NAME cli_encrypt COMMAND enigma cifrar --rotors I-II-III --positions AAA --text AAAAA)
+set_tests_properties(cli_encrypt PROPERTIES PASS_REGULAR_EXPRESSION "Cifrado: BDZGO")
+
+add_test(NAME cli_decrypt COMMAND enigma descifrar --text BDZGO)
+set_tests_properties(cli_decrypt PROPERTIES PASS_REGULAR_EXPRESSION "Descifrado: AAAAA")
+
+add_test(NAME cli_rings_plugboard COMMAND enigma cifrar --rotors IV-II-V --reflector C --rings BUL --positions QEV --plugboard "aq ez" --text "Hola mundo")
+set_tests_properties(cli_rings_plugboard PROPERTIES PASS_REGULAR_EXPRESSION "IV-II-V \\| reflector C \\| rings BUL \\| positions QEV \\| plugboard AQ EZ")
+
+add_test(NAME cli_save COMMAND enigma guardar --rotors IV-II-V --positions QEV --plugboard "QA" --out cli_test.cfg)
+set_tests_properties(cli_save PROPERTIES FIXTURES_SETUP cli_config PASS_REGULAR_EXPRESSION "guardada en cli_test.cfg")
+
+add_test(NAME cli_load COMMAND enigma cargar --config cli_test.cfg)
+set_tests_properties(cli_load PROPERTIES FIXTURES_REQUIRED cli_config PASS_REGULAR_EXPRESSION "IV-II-V \\| reflector B \\| rings AAA \\| positions QEV \\| plugboard AQ")
+
+add_test(NAME cli_invalid_rotors COMMAND enigma cifrar --rotors I-I-III --text A)
+set_tests_properties(cli_invalid_rotors PROPERTIES PASS_REGULAR_EXPRESSION "Error: Invalid configuration: A rotor cannot be used twice")
+
+add_test(NAME cli_unknown_command COMMAND enigma volar)
+set_tests_properties(cli_unknown_command PROPERTIES PASS_REGULAR_EXPRESSION "unknown command")
+
+add_test(NAME cli_missing_config COMMAND enigma cargar --config no_existe.cfg)
+set_tests_properties(cli_missing_config PROPERTIES PASS_REGULAR_EXPRESSION "Error: Corrupt file: cannot open no_existe.cfg")
+
+add_test(NAME cli_attack_ioc COMMAND enigma atacar --scorer ioc --top 3 --log cli_test_log.bin --text "HXCXJUVHXJYHZVGVCCQEWHYCDMKYXFKJBIHIXHDVOTKPGYHSTGTJRFTIXQHTPJJRKVLDQXDWLXTNPMQFYVNVXNSPYMLBAPTYLGPZEXSOTWVXFXDH")
+set_tests_properties(cli_attack_ioc PROPERTIES PASS_REGULAR_EXPRESSION "Mejor configuracion: IV-II-V \\| reflector B \\| rings AAA \\| positions QEV")
