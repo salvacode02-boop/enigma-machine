@@ -18,6 +18,7 @@ add_library(enigma_core STATIC
 	src/Scorer.cpp
 	src/Attack.cpp
 	src/Configuration.cpp
+	src/AttackLog.cpp
 )
 target_include_directories(enigma_core PUBLIC include)
 
@@ -26,7 +27,7 @@ target_link_libraries(enigma PRIVATE enigma_core)
 
 enable_testing()
 
-foreach(test_name test_rotor_single test_rotor_wiring test_rotor_position test_machine test_frequency_table test_attack test_configuration)
+foreach(test_name test_rotor_single test_rotor_wiring test_rotor_position test_machine test_frequency_table test_attack test_configuration test_attack_log)
 	add_executable(${test_name} tests/${test_name}.cpp)
 	target_link_libraries(${test_name} PRIVATE enigma_core)
 	add_test(NAME ${test_name} COMMAND ${test_name})
