@@ -6,16 +6,15 @@
 
 class Rotor : public Component {
 private:
-    int forwardMap[26];   // contacto de entrada (del rotor) -> contacto de salida
-    int backwardMap[26];  // el mismo cableado recorrido al revés (precalculado)
-    int notch;            // posición en la que el rotor empuja al siguiente
-    int ring;             // Ringstellung: corre el cableado respecto a las letras
-    int position;         // letra visible en la ventana
+    int forwardMap[26];
+    int backwardMap[26];
+    int notch;
+    int ring;
+    int position;
 
 public:
     Rotor(const std::string& wiring, char notch, int ring = 0, int position = 0);
 
-    // Rotores históricos I..V (Enigma I / M3).
     static Rotor fromName(const std::string& name, int ring = 0, int position = 0);
 
     Rotor& operator++();

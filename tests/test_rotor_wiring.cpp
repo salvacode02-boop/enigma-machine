@@ -1,5 +1,3 @@
-// Prueba 2 del Rotor: todo el cableado.
-// Para cada letra i (0..25), backward(forward(i)) debe regresar a i.
 #include <iostream>
 #include "Rotor.hpp"
 
